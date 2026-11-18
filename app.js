@@ -23,10 +23,11 @@
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // **bold** and *em* (after escaping)
+  // **bold**, *em* and line breaks (after escaping)
   const md = s => esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+    .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/\n/g, '<br>');
   // Spanish number format: 7.825 · 1.400 · 91,8
   const fmtNum = (v, dec = 0) => {
     let [i, f] = Math.abs(v).toFixed(dec).split('.');

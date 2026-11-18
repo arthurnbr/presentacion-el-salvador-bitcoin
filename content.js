@@ -366,7 +366,9 @@ window.DECK = {
     {
       id: 'kahoot', kind: 'kahoot', label: '¡Kahoot!', event: null,
       anchor: [19200, 0], minutes: 0.2,
-      tips: 'Lance le Kahoot sur l\'autre onglet. « **Saquen sus móviles** » = sortez vos portables.',
+      tips: 'Lance le Kahoot sur l\'autre onglet (quiz : **kahoot/kahoot_el_salvador.xlsx**). « **Saquen sus móviles** » = sortez vos portables.\n\n' +
+        '**Réponses :** 1. 7 sept 2021 · 2. 30 dólares · 3. ciudad nunca construida · 4. ~65.000 $ · ' +
+        '5. la pupusa · 6. Satoshi Nakamoto · 7. el dólar · 8. la educación',
       elements: [
         { id: 'k-main', type: 'kahoot', at: [0, 0], w: 1920,
           text: '¡Ahora, Kahoot!', sub: 'Para hacer las cosas de manera original.' }
