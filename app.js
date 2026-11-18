@@ -81,17 +81,20 @@
   // Deterministic state at global beat g: replay every show/hide/rail/cam op from the start.
   function replay(g) {
     const vis = new Map();
-    let order = 0, rail = null, cam = null;
+    let order = 0, rail = null, cam = null, preview = false;
+    const dim = new Set();
     for (let i = 0; i <= g; i++) {
       const { s, b } = FLAT[i];
       const bt = SLIDES[s].beats[b] || {};
-      if (b === 0) cam = null;
+      if (b === 0) { cam = null; dim.clear(); }
       for (const id of bt.hide || []) vis.delete(id);
-      for (const id of bt.show || []) { vis.delete(id); vis.set(id, ++order); }
+      for (const id of bt.dim || []) dim.add(id); // pushed to the background (still visible, faded)
+      for (const id of bt.show || []) { vis.delete(id); vis.set(id, ++order); dim.delete(id); }
       if (bt.rail && EVX.has(bt.rail)) rail = bt.rail;
       if (bt.cam != null) cam = bt.cam;
+      preview = i === g && !!bt.preview; // only the beat that asks for it
     }
-    return { g, s: FLAT[g].s, b: FLAT[g].b, vis, rail, cam };
+    return { g, s: FLAT[g].s, b: FLAT[g].b, vis, rail, cam, preview, dim };
   }
 
   // ───────────────────────── sync between windows (works from file://)
@@ -196,7 +199,7 @@
     const FX = {
       title: 'rise', photo: 'pop', card: 'pop', stat: 'rise', definition: 'rise', stamp: 'slam', list: 'rise',
       donut: 'pop', split: 'rise', sparkline: 'rise', vote: 'pop', compare: 'rise', phone: 'rise', social: 'pop',
-      quote: 'rise', article: 'pop', question: 'pop', chip: 'pop', sources: 'rise', kahoot: 'fade'
+      quote: 'rise', article: 'pop', question: 'pop', chip: 'pop', sources: 'rise', kahoot: 'fade', puzzle: 'pop'
     };
     const ELS = new Map();
     SLIDES.forEach((sl, s) => sl.elements.forEach(d => {
@@ -282,6 +285,12 @@
       for (const e of EVENTS) add(e.x - 60, TY - 230, e.x + dateWidth(e.id) + 40, TY + 90);
       if (!isFinite(x0)) add(0, 0, W, H);
       return fitBox(x0, y0, x1, y1, 1.06);
+    }
+    // Teaser shot: the timeline band only (dates + rail), framed big enough to read every date.
+    function storyCam() {
+      if (!EVENTS.length) return overviewCam();
+      const a = EVENTS[0], b = EVENTS[EVENTS.length - 1];
+      return fitBox(a.x - 80, TY - 260, b.x + dateWidth(b.id) + 80, TY + 140, 1.04);
     }
     function worldCam() { // every frame of the deck (O key)
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -382,6 +391,7 @@
     function targetCam(st) {
       if (overviewOn) return worldCam();
       if (st.cam === 'overview') return overviewCam();
+      if (st.cam === 'story') return storyCam();
       const sl = SLIDES[st.s];
       const c = Object.assign({ x: W / 2, y: H / 2, z: 1, r: 0 }, st.cam && typeof st.cam === 'object' ? st.cam : {});
       let z = c.z > 0 ? c.z : 1, x = sl.anchor[0] + c.x, y = sl.anchor[1] + c.y;
@@ -415,6 +425,7 @@
         if (order != null) {
           n.style.zIndex = 10 + order;
           n.classList.add('on');
+          n.classList.toggle('dim', st.dim.has(id));
           const k = fresh.indexOf(id);
           if (k >= 0) enter(item, base + k * 160);
         } else {
@@ -422,16 +433,20 @@
         }
       }
 
-      // rail + event nodes
+      // rail + event nodes. A `preview` beat lights every date in sequence (teaser of the story)
+      // without moving the real progress.
       const railX = st.rail ? EVX.get(st.rail) : RX0 - 20;
-      tweenRail(railX, instant || !prev || !animate);
+      tweenRail(st.preview ? RX1 : railX, instant || !prev || !animate);
+      body.classList.toggle('tl-preview', st.preview);
+      let k = 0;
       for (const [id, ev] of evDom) {
-        const lit = st.rail != null && ev.x <= railX;
+        const lit = st.preview || (st.rail != null && ev.x <= railX);
         const wasLit = ev.div.classList.contains('lit');
         ev.div.classList.toggle('lit', lit);
         ev.g.classList.toggle('lit', lit);
-        ev.div.classList.toggle('cur', id === st.rail);
-        ev.g.classList.toggle('cur', id === st.rail);
+        ev.div.classList.toggle('cur', !st.preview && id === st.rail);
+        ev.g.classList.toggle('cur', !st.preview && id === st.rail);
+        ev.div.style.setProperty('--ed', st.preview && step ? (450 + k++ * 260) + 'ms' : '250ms');
         if (lit && !wasLit && step) {
           ev.div.classList.remove('anim'); void ev.div.offsetWidth; ev.div.classList.add('anim');
         } else if (!lit) ev.div.classList.remove('anim');
@@ -466,7 +481,7 @@
     render(gFromURL(), { instant: true });
     const refit = () => {
       fitAll();
-      if (cur.cam === 'overview' || overviewOn) flyTo(targetCam(cur), true);
+      if (cur.cam === 'overview' || cur.cam === 'story' || overviewOn) flyTo(targetCam(cur), true);
       body.classList.add('fonts-ready');
     };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit); else refit();
@@ -607,8 +622,12 @@
   const RENDER = {
     title: d => `<div class="ti${d.text ? '' : ' ti-only'}">` +
       (d.eyebrow ? `<div class="ti-eyebrow">${md(d.eyebrow)}</div>` : '') +
-      (d.text ? `<h1 class="ti-text">${md(d.text)}</h1>` : '') +
+      (d.text ? `<h1 class="ti-text">${String(d.text).split('\n').map(md).join('<br>')}</h1>` : '') +
       (d.sub ? `<p class="ti-sub">${md(d.sub)}</p>` : '') + '</div>',
+    // "how?" moment: a short question surrounded by floating question marks
+    puzzle: d => `<div class="puz"><span class="pz-q q1">?</span><span class="pz-q q2">¿</span><span class="pz-q q3">?</span>` +
+      `<span class="pz-q q4">?</span><span class="pz-q q5">¿</span><h2 class="pz-text">${md(d.text)}</h2>` +
+      (d.sub ? `<p class="pz-sub">${md(d.sub)}</p>` : '') + '</div>',
     photo: RENDER_photo,
     card: d => `<article class="surface card ${acc(d.accent, 'ink')}${d.img ? ' has-img' : ''}${(d.w || 400) < 380 ? ' narrow' : ''}">` +
       (d.img ? `<div class="c-img"${d.imgH ? ` style="height:${+d.imgH}px"` : ''}><img src="${esc(d.img)}" alt="" draggable="false"></div>` : '') +
@@ -632,7 +651,7 @@
       const v = clamp(+d.value || 0, 0, 100);
       const dec = d.decimals != null ? d.decimals | 0 : (Number.isInteger(v) ? 0 : 1);
       return `<div class="surface donut ${acc(d.accent, 'red')}"><div class="dn-wrap"><svg viewBox="0 0 120 120">` +
-        `<circle class="dn-bg" cx="60" cy="60" r="50"/><circle class="dn-val" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="${v} 100"/></svg>` +
+        `<circle class="dn-bg" cx="60" cy="60" r="48"/><circle class="dn-val" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="${v} 100"/></svg>` +
         `<div class="dn-center"><span data-count="${v}" data-dec="${dec}">${fmtNum(v, dec)}</span><small>%</small></div></div>` +
         (d.label ? `<div class="dn-label">${md(d.label)}</div>` : '') + (d.sub ? `<div class="dn-sub">${md(d.sub)}</div>` : '') + '</div>';
     },

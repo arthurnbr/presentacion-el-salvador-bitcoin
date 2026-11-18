@@ -87,7 +87,10 @@ strong { font-weight: 700; }
 .ev.lit .ev-date { color: var(--ink); }
 .ev.lit .ev-label { color: var(--muted); }
 .ev.cur .ev-label { color: var(--ink); }
-.ev.anim .ev-date { animation: dateIn 1.1s var(--out) both .25s; }
+.ev.anim .ev-date { animation: dateIn 1.1s var(--out) both var(--ed, .25s); }
+/* teaser beat: every date lit, none "current" */
+body.tl-preview .ev.lit .ev-date { color: var(--ink); }
+body.tl-preview .ev.lit .ev-label { color: var(--ink); }
 @keyframes dateIn {
   0% { clip-path: inset(0 100% 0 0); transform: translateY(18px); color: var(--ink); }
   100% { clip-path: inset(0 0 0 0); transform: none; color: var(--ink); }
@@ -100,6 +103,7 @@ strong { font-weight: 700; }
   transition: opacity .35s ease, visibility 0s linear .35s;
 }
 .el.on { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+.el.on.dim { opacity: .18; filter: blur(3px) grayscale(.6); transition: opacity .6s ease, filter .6s ease; }
 .el-in { transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 60%; }
 .el.anim .el-in { animation-delay: var(--d, 0ms); animation-fill-mode: both; }
 .el.anim.fx-pop .el-in { animation-name: pop; animation-duration: .8s; animation-timing-function: var(--spring); }
@@ -226,11 +230,11 @@ strong { font-weight: 700; }
 .donut { padding: 30px 32px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .dn-wrap { position: relative; width: 250px; height: 250px; }
 .dn-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.dn-bg { fill: none; stroke: #E3E7EC; stroke-width: 24; }
-.dn-val { fill: none; stroke: var(--acc); stroke-width: 24; stroke-linecap: butt; }
+.dn-bg { fill: none; stroke: #E3E7EC; stroke-width: 18; }
+.dn-val { fill: none; stroke: var(--acc); stroke-width: 18; stroke-linecap: butt; }
 .el.anim .dn-val { animation: sweep 1.5s var(--out) both calc(var(--d, 0ms) + .25s); }
 @keyframes sweep { from { stroke-dasharray: 0 100; } }
-.dn-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: 64px; letter-spacing: -.03em; color: var(--ink); }
+.dn-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-stretch: 100%; font-size: 50px; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; }
 .dn-center small { font-size: .5em; margin-left: 4px; }
 .dn-label { margin-top: 20px; font: 600 28px/1.25 var(--sans); }
 .dn-sub { margin-top: 8px; font: 500 17px/1.35 var(--mono); color: var(--muted); }
@@ -356,6 +360,22 @@ strong { font-weight: 700; }
 .qn h3 { margin: 4px 0 0; font-family: var(--display); font-weight: 800; font-stretch: 100%; font-size: 48px; line-height: 1.08; letter-spacing: -.015em; }
 .qn-hint { margin: 14px 0 0; font: 500 24px/1.3 var(--sans); color: var(--muted); }
 .qn::after { content: '?'; position: absolute; right: -10px; bottom: -70px; font: 800 260px/1 var(--display); color: rgba(11, 29, 58, .04); }
+
+/* puzzle: "¿cómo hacer esto?" */
+.puz { position: relative; padding: 70px 40px; text-align: center; }
+.pz-text { margin: 0; font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: 92px; line-height: .98; letter-spacing: -.03em; color: var(--ink); position: relative; }
+.pz-sub { margin: 22px 0 0; font: 500 30px/1.3 var(--sans); color: var(--muted); position: relative; }
+.pz-q { position: absolute; font: 800 160px/1 var(--display); color: var(--orange); opacity: .9; }
+.pz-q.q1 { left: -10px; top: -40px; transform: rotate(-14deg); }
+.pz-q.q2 { right: 30px; top: -60px; font-size: 120px; color: var(--blue); transform: rotate(12deg); }
+.pz-q.q3 { right: -30px; bottom: -40px; font-size: 200px; transform: rotate(18deg); opacity: .25; }
+.pz-q.q4 { left: 90px; bottom: -70px; font-size: 110px; color: var(--blue); transform: rotate(-8deg); opacity: .5; }
+.pz-q.q5 { left: 46%; top: -110px; font-size: 90px; transform: rotate(-4deg); opacity: .35; }
+.pz-q.q2 { --qi: 1; } .pz-q.q3 { --qi: 2; } .pz-q.q4 { --qi: 3; } .pz-q.q5 { --qi: 4; }
+.el.on .pz-q { animation: qFloat 3.4s ease-in-out infinite alternate; }
+.el.anim .pz-q { animation: qIn .7s var(--spring) both calc(var(--d, 0ms) + .25s + var(--qi, 0) * 110ms), qFloat 3.4s ease-in-out 1.2s infinite alternate; }
+@keyframes qIn { from { opacity: 0; scale: .2; } }
+@keyframes qFloat { to { translate: 0 -14px; } }
 
 /* chip */
 .chip {
