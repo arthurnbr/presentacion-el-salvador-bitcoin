@@ -67,9 +67,9 @@ window.DECK = {
 
     // ───────────────────────────────── 1. LEY BITCOIN
     {
-      id: 'ley', kind: 'event', label: '2021 · La Ley Bitcoin', event: 'e1',
-      anchor: [2400, 0], minutes: 1.3,
-      tips: '*Nayib Bukele* = « na-**ÍB** bou-**KÉ**-lé ». *remesas* = l\'argent que les émigrés envoient à leur famille (≈ 1/4 de l\'économie du pays !).',
+      id: 'ley', kind: 'event', label: '2021 · Ley Bitcoin y promesas', event: 'e1',
+      anchor: [2400, 0], minutes: 1.6,
+      tips: '*Nayib Bukele* = « na-**ÍB** bou-**KÉ**-lé ». *remesas* = l\'argent que les émigrés envoient à leur famille (≈ 1/4 de l\'économie du pays !). *volcán* = « vol-**KAN** ». *minar* = miner (créer des bitcoins avec des ordinateurs).',
       elements: [
         { id: 'l-bukele', type: 'photo', at: [140, 90], w: 300, tilt: -2, 
           src: 'img/bukele.jpg', caption: 'Nayib Bukele · presidente desde 2019' },
@@ -89,7 +89,14 @@ window.DECK = {
         { id: 'l-p2', type: 'card', at: [1370, 490], w: 240, tilt: 1.5, 
           eyebrow: 'Promesa 2', title: 'Remesas más baratas', body: 'menos comisiones', accent: 'green' },
         { id: 'l-p3', type: 'card', at: [1630, 475], w: 240, tilt: 3, 
-          eyebrow: 'Promesa 3', title: 'Bancos para los pobres', body: 'servicios financieros', accent: 'orange' }
+          eyebrow: 'Promesa 3', title: 'Bancos para los pobres', body: 'servicios financieros', accent: 'orange' },
+        { id: 'l-city', type: 'photo', at: [140, 80], w: 540, tilt: -2,
+          src: 'img/bitcoincity.jpg', caption: 'Bukele y la maqueta de « Bitcoin City »' },
+        { id: 'l-volcano', type: 'photo', at: [720, 90], w: 360, tilt: 2.5,
+          src: 'img/volcano.jpg', caption: 'Volcán de Conchagua, La Unión' },
+        { id: 'l-tax', type: 'chip', at: [720, 360], w: 360, tone: 'pos', text: 'Energía del volcán · casi sin impuestos' },
+        { id: 'l-mine', type: 'definition', at: [140, 530], w: 560,
+          term: 'minar', def: 'Usar ordenadores (y mucha energía) para crear bitcoins.' }
       ],
       beats: [
         { say: 'Todo empieza el **7 de septiembre de 2021**.',
@@ -118,7 +125,14 @@ window.DECK = {
           show: ['l-p2'] },
         { say: '— y dar **servicios financieros** a la gente pobre.',
           fr: '— et donner des services financiers aux gens pauvres.',
-          show: ['l-p3'] }
+          show: ['l-p3'] },
+        { say: 'Unos meses después, Bukele anuncia también un proyecto futurista: **« Bitcoin City »**, una ciudad construida al pie de un **volcán**.',
+          fr: 'Quelques mois plus tard, Bukele annonce aussi un projet futuriste : « Bitcoin City », une ville construite au pied d\'un volcan.',
+          dim: ['l-bukele', 'l-ley', 'l-stamp', 'l-def', 'l-oblig'],
+          show: ['l-city', 'l-volcano'], cam: { x: 620, y: 440, z: 1.06, r: -1 } },
+        { say: 'La idea: usar la **energía del volcán** para « **minar** » bitcoins, casi sin impuestos.',
+          fr: 'L\'idée : utiliser l\'énergie du volcan pour « miner » des bitcoins, presque sans impôts.',
+          show: ['l-tax', 'l-mine'] }
       ]
     },
 
@@ -203,8 +217,8 @@ window.DECK = {
         { say: 'Por eso el **FMI**, el Fondo Monetario Internacional, está **muy preocupado**.',
           fr: 'C\'est pourquoi le FMI (Fonds monétaire international) est très inquiet.',
           show: ['p-imf'], cam: { x: 1000, y: 540, z: 1, r: 0 } },
-        { say: 'Ah, y una cosa más: en 2021, Bukele también anunció **« Bitcoin City »**, una ciudad futurista al pie de un **volcán**…',
-          fr: 'Ah, et une dernière chose : en 2021, Bukele avait aussi annoncé « Bitcoin City », une ville futuriste au pied d\'un volcan…',
+        { say: 'Ah, y una cosa más: ¿se acuerdan de **« Bitcoin City »**, la ciudad del **volcán**?…',
+          fr: 'Ah, et une dernière chose : vous vous souvenez de « Bitcoin City », la ville du volcan ?…',
           dim: ['p-title', 'p-donut', 'p-split', 'p-spark', 'p-imf'],
           show: ['p-city', 'p-volcano'], cam: { x: 900, y: 520, z: 1.06, r: -1 } },
         { say: '…y claro, **nunca se construyó**.',
