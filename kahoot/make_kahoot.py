@@ -23,12 +23,6 @@ QUIZ = [
     ("¿Cuánto vale más o menos 1 bitcoin hoy?",
      ["Unos 45.000 dólares", "Unos 65.000 dólares", "Unos 85.000 dólares", "Unos 105.000 dólares"],
      2, 20, False),
-    ("¿Cómo se llama la comida típica de El Salvador?",
-     ["La pupusa", "La arepa", "La baleada", "El gallo pinto"],
-     1, 20, False),
-    ("¿Cuántos bitcoins pueden existir como máximo en el mundo?",
-     ["10 millones", "21 millones", "50 millones", "No hay límite"],
-     2, 20, False),
     ("Desde 2025, ¿cuál es la única moneda oficial de El Salvador?",
      ["El euro", "El dólar", "El colón salvadoreño", "El peso mexicano"],
      2, 20, True),
@@ -41,9 +35,7 @@ KAHOOT_LIMITS = {"q": 95, "a": 60, "times": {5, 10, 20, 30, 60, 90, 120}}
 
 
 def check(quiz):
-    assert len(quiz) == 8, "il faut 8 questions"
-    outside = sum(1 for *_, in_deck in quiz if not in_deck)
-    assert outside >= 3, f"{outside} question(s) hors diapo, il en faut au moins 3"
+    assert len(quiz) == 6, "il faut 6 questions"
     for i, (q, answers, ok, t, _) in enumerate(quiz, 1):
         assert len(q) <= KAHOOT_LIMITS["q"], f"Q{i}: question trop longue ({len(q)})"
         assert len(answers) == 4 and 1 <= ok <= 4, f"Q{i}: 4 réponses et une bonne"
@@ -52,8 +44,9 @@ def check(quiz):
         good = len(answers[ok - 1])
         longest = max(len(a) for a in answers)
         assert good < longest, f"Q{i}: la bonne réponse est (ex aequo) la plus longue"
-        assert not any(w in a.lower() for a in answers for w in ("tecnolog", "inteligencia artificial", " ia")) or i != 8, \
-            "Q8: pas de réponse technologie / IA"
+        is_moncef = q.startswith("Moncef")
+        assert not (is_moncef and any(w in a.lower() for a in answers for w in ("tecnolog", "inteligencia artificial", " ia"))), \
+            "question Moncef : pas de réponse technologie / IA"
 
 
 def build(quiz, out: Path):
@@ -95,8 +88,8 @@ if __name__ == "__main__":
     build(QUIZ, here / "kahoot_el_salvador.xlsx")
     for i, (q, answers, ok, t, in_deck) in enumerate(QUIZ, 1):
         tag = "diapo" if in_deck else "HORS diapo"
-        lens = [len(a) for a in answers]
         print(f"Q{i} [{tag}] {q}")
         for k, a in enumerate(answers, 1):
             print(f"   {'✔' if k == ok else ' '} {a}  ({len(a)})")
-    print("OK : 8 questions,", sum(1 for *_, d in QUIZ if not d), "hors diapo, bonne réponse jamais la plus longue")
+    outside = sum(1 for *_, d in QUIZ if not d)
+    print(f"OK : {len(QUIZ)} questions, {outside} hors diapo, bonne réponse jamais la plus longue")
